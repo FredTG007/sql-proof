@@ -1,0 +1,15 @@
+{
+  "tables": {
+    "payments": {
+      "columns": {
+        "payment_id": {"type": "INTEGER", "nullable": false},
+        "order_id": {"type": "INTEGER"},
+        "payment_method": {"type": "VARCHAR"},
+        "amount": {"type": "DECIMAL(12,2)", "nullable": false},
+        "created_at": {"type": "TIMESTAMP"}
+      },
+      "primary_key": ["payment_id"]
+    }
+  },
+  "output_grain": ["order_id"]
+}

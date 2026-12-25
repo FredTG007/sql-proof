@@ -1,0 +1,23 @@
+{
+  "tables": {
+    "customers": {
+      "columns": {
+        "customer_id": {"type": "INTEGER", "nullable": false},
+        "email": {"type": "VARCHAR"},
+        "lifetime_value": {"type": "DECIMAL(12,2)"}
+      },
+      "primary_key": ["customer_id"]
+    },
+    "refunds": {
+      "columns": {
+        "refund_id": {"type": "INTEGER", "nullable": false},
+        "customer_id": {"type": "INTEGER", "nullable": true},
+        "amount": {"type": "DECIMAL(12,2)"},
+        "refunded_at": {"type": "TIMESTAMP"}
+      },
+      "primary_key": ["refund_id"],
+      "foreign_keys": [{"columns": ["customer_id"], "references": "customers.customer_id"}]
+    }
+  },
+  "output_grain": ["customer_id"]
+}

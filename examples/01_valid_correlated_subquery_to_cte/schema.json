@@ -1,0 +1,24 @@
+{
+  "tables": {
+    "customers": {
+      "columns": {
+        "customer_id": {"type": "INTEGER", "nullable": false},
+        "email": {"type": "VARCHAR"},
+        "signup_date": {"type": "DATE"}
+      },
+      "primary_key": ["customer_id"]
+    },
+    "orders": {
+      "columns": {
+        "order_id": {"type": "INTEGER", "nullable": false},
+        "customer_id": {"type": "INTEGER"},
+        "status": {"type": "VARCHAR", "values": ["completed", "returned", "placed", "shipped"]},
+        "order_date": {"type": "DATE"},
+        "amount": {"type": "DECIMAL(12,2)"}
+      },
+      "primary_key": ["order_id"],
+      "foreign_keys": [{"columns": ["customer_id"], "references": {"table": "customers", "columns": ["customer_id"]}}]
+    }
+  },
+  "output_grain": ["customer_id"]
+}

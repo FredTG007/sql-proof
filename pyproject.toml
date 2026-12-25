@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sql-proof"
+version = "0.1.0"
+description = "Proof-driven verification of SQL / dbt refactors: adversarial bounded testing, 6 semantic invariants, minimal counterexamples and a proof certificate."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Fred Osei-Adu" }]
+dependencies = ["duckdb>=0.10", "sqlglot>=20"]
+keywords = ["sql", "dbt", "refactoring", "verification", "property-based-testing", "duckdb"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/FredTG007/sql-proof"
+Repository = "https://github.com/FredTG007/sql-proof"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "playwright>=1.40"]
+
+[project.scripts]
+sql-proof = "sql_pdd.cli:main"
+
+[tool.setuptools]
+packages = ["sql_pdd"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
