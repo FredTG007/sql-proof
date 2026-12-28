@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,20 +8,31 @@ version = "0.1.0"
 description = "Proof-driven verification of SQL / dbt refactors: adversarial bounded testing, 6 semantic invariants, minimal counterexamples and a proof certificate."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Fred Osei-Adu" }]
 dependencies = ["duckdb>=0.10", "sqlglot>=20"]
-keywords = ["sql", "dbt", "refactoring", "verification", "property-based-testing", "duckdb"]
+keywords = ["sql", "dbt", "refactoring", "verification", "property-based-testing", "duckdb", "counterexample"]
 classifiers = [
-  "License :: OSI Approved :: MIT License",
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
   "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
   "Topic :: Software Development :: Testing",
 ]
 
 [project.urls]
 Homepage = "https://github.com/FredTG007/sql-proof"
 Repository = "https://github.com/FredTG007/sql-proof"
+Issues = "https://github.com/FredTG007/sql-proof/issues"
+Changelog = "https://github.com/FredTG007/sql-proof/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "playwright>=1.40"]
@@ -30,7 +41,13 @@ dev = ["pytest>=7", "playwright>=1.40"]
 sql-proof = "sql_pdd.cli:main"
 
 [tool.setuptools]
-packages = ["sql_pdd"]
+# The repo-level examples/ directory is also shipped inside the wheel as
+# sql_pdd/examples so that `sql-proof demo` works from a plain `pip install`.
+packages = ["sql_pdd", "sql_pdd.examples"]
+package-dir = { "sql_pdd.examples" = "examples" }
+
+[tool.setuptools.package-data]
+"sql_pdd.examples" = ["*/*.sql", "*/*.json", "*/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

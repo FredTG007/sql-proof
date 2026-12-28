@@ -112,7 +112,9 @@ def cmd_verify(a: argparse.Namespace) -> int:
 
 
 def _find_examples(explicit: str | None) -> Path | None:
-    cands = [Path(explicit)] if explicit else [Path.cwd() / "examples", Path(__file__).resolve().parent.parent / "examples"]
+    here = Path(__file__).resolve().parent
+    # cwd, then a source checkout (repo-root examples/), then the copy bundled in the wheel.
+    cands = [Path(explicit)] if explicit else [Path.cwd() / "examples", here.parent / "examples", here / "examples"]
     for c in cands:
         if c.is_dir():
             return c
