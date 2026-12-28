@@ -35,9 +35,20 @@ def is_numeric(v: Any) -> bool:
     return isinstance(v, (int, float, Decimal)) and not isinstance(v, bool)
 
 
+def is_exact(v: Any) -> bool:
+    """INTEGER / BIGINT / DECIMAL values: compared exactly, never through float rounding or tolerance."""
+    if isinstance(v, Decimal):
+        return v.is_finite()
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
 def norm(v: Any) -> Any:
     """Hashable, NULL-safe canonical form used for multiset comparison."""
     if v is None or isinstance(v, (bool, str, dt.date, dt.datetime, dt.time)):
+        return v
+    if is_exact(v):
+        # int == Decimal == float compare (and hash) by exact value, so 10 / Decimal("10.00") / 10.0 still match,
+        # but 1709424000 and 1709424001 (epoch seconds) are not collapsed by 12-digit float rounding.
         return v
     if is_numeric(v):
         f = float(v)
@@ -67,6 +78,8 @@ def row_sort_key(row: tuple) -> tuple:
 def values_close(a: Any, b: Any, tol: float) -> bool:
     if a is None or b is None:
         return a is None and b is None
+    if is_exact(a) and is_exact(b):
+        return a == b  # exact types: the float tolerance must not hide off-by-one on large ints / decimals
     if is_numeric(a) and is_numeric(b):
         fa, fb = float(a), float(b)
         if math.isnan(fa) or math.isnan(fb):
