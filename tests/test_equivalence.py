@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from sql_pdd.engine import QueryResult
 from sql_pdd.invariants import CheckContext, align, evaluate, multiset_diff, multiset_equal
+from sql_pdd.schema import schema_from_dict
+from sql_pdd.verifier import verify
 
 
 def test_null_safe_multiset_equality():
@@ -67,3 +69,24 @@ def test_one_sided_error_fails_equivalence():
     checks = evaluate(o, n, CheckContext())
     assert checks[-1].passed is False and "new" in checks[-1].detail
     assert all(c.passed is None for c in checks[:-1])
+
+
+def test_exact_numerics_are_not_compared_with_float_tolerance():
+    # BIGINT epoch seconds / epoch millis and wide DECIMALs: an off-by-one is a real difference, even though it is
+    # below the 1e-9 relative float tolerance and beyond 12 significant digits.
+    assert not multiset_equal([(1709424000,)], [(1709424001,)])
+    assert not multiset_equal([(1709424000000,)], [(1709424000999,)])
+    assert not multiset_equal([(Decimal("12345678901234.56"),)], [(Decimal("12345678901234.57"),)])
+    assert multiset_equal([(Decimal("1709424000.00"),)], [(1709424000,)])
+    # floats keep the tolerance
+    assert multiset_equal([(1709424000.0,)], [(1709424000.0000002,)])
+
+
+def test_verify_fails_bigint_epoch_ms_off_by_one_second():
+    schema = schema_from_dict({"tables": {"events": {"columns": {"id": "INTEGER", "created_at": "TIMESTAMP"},
+                                                  "primary_key": ["id"]}}})
+    where = "FROM events WHERE created_at >= TIMESTAMP '2023-01-01'"
+    old = f"SELECT id, epoch_ms(created_at) AS ms {where}"  # BIGINT
+    new = f"SELECT id, epoch_ms(created_at + INTERVAL 1 SECOND) AS ms {where}"
+    r = verify(old, new, schema, trials=20, do_shrink=False)
+    assert r.verdict == "FAIL"
